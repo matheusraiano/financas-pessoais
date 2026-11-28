@@ -4,10 +4,22 @@ import pool from '../database/connection.js';
 // Garante que as tabelas existam sem precisar rodar SQL manualmente.
 
 export async function migrar() {
-    await pool.query(`
-        ALTER TABLE transacoes
-        ADD COLUMN IF NOT EXISTS recorrente BOOLEAN NOT NULL DEFAULT FALSE
+    // ADD COLUMN IF NOT EXISTS só existe no MySQL 8.0.3+.
+    // Verifica manualmente via INFORMATION_SCHEMA para compatibilidade com versões anteriores.
+    const [cols] = await pool.query(`
+        SELECT COLUMN_NAME
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME   = 'transacoes'
+          AND COLUMN_NAME  = 'recorrente'
     `);
+
+    if (cols.length === 0) {
+        await pool.query(`
+            ALTER TABLE transacoes
+            ADD COLUMN recorrente BOOLEAN NOT NULL DEFAULT FALSE
+        `);
+    }
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS recorrencias (
