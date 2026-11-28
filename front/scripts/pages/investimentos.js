@@ -76,6 +76,20 @@ export async function inicializarInvestimentos(cleanupFunctions) {
         document.getElementById('simulador-resultado').style.display = 'grid';
     });
 
+    // form de alocação alvo (#6)
+    document.getElementById('form-alocacao').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nome = document.getElementById('aloc-nome').value.trim().toUpperCase();
+        const percentual_alvo = parseFloat(document.getElementById('aloc-percentual').value);
+        await fetch(`${API}/alocacoes`, {
+            method: 'POST',
+            headers: getHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ nome, percentual_alvo })
+        });
+        e.target.reset();
+        await carregarRebalanceamento();
+    });
+
     // fechar gráfico
     document.getElementById('btn-fechar-grafico').addEventListener('click', () => {
         document.getElementById('bloco-grafico-ativo').style.display = 'none';
@@ -94,6 +108,8 @@ async function atualizarTudo() {
         carregarAportes(),
         carregarRentabilidadeCarteira(),
         carregarCdi(),
+        carregarRendaPassiva(),
+        carregarRebalanceamento(),
         verificarBadgeNotificacoes()
     ]);
 }
@@ -272,6 +288,12 @@ async function carregarAtivos() {
                 btnGrafico.addEventListener('click', () => abrirGraficoEvolucao(a.nome));
             }
 
+            // vs CDI para renda variável com cotação
+            if (a.tipo === 'renda_variavel' && temCotacao) {
+                const rentDiv = div.querySelector('.card-ativo-rentabilidade');
+                if (rentDiv) carregarVsCdi(a.nome, rentDiv);
+            }
+
             container.appendChild(div);
         });
     } catch (e) {
@@ -443,3 +465,106 @@ async function carregarAportes() {
         console.error('Erro ao carregar aportes:', e);
     }
 }
+
+// ─── Renda passiva estimada (#7) ─────────────────────────────────────────────
+
+async function carregarRendaPassiva() {
+    const bloco = document.getElementById('bloco-renda-passiva');
+    if (!bloco) return;
+    try {
+        const res = await fetch(`${API}/cotacoes/renda-passiva`, { headers: getHeaders() });
+        if (!res.ok) return;
+        const { ativos, total_mensal, total_anual } = await res.json();
+
+        if (!ativos.length) { bloco.style.display = 'none'; return; }
+
+        bloco.style.display = 'block';
+        document.getElementById('rp-mensal').textContent = formatarValor(total_mensal);
+        document.getElementById('rp-anual').textContent = formatarValor(total_anual);
+
+        const tbody = document.getElementById('rp-tabela-body');
+        tbody.innerHTML = '';
+        ativos.forEach(a => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${a.ticker}</td>
+                <td>${a.cotas}</td>
+                <td>${a.ultimo_dividendo ? formatarValor(a.ultimo_dividendo) : '—'}</td>
+                <td class="positivo">${formatarValor(a.mensal)}</td>
+                <td class="positivo">${formatarValor(a.anual)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch (e) {
+        console.error('Erro ao carregar renda passiva:', e);
+    }
+}
+
+// ─── Rentabilidade vs CDI nos cards (#8) ─────────────────────────────────────
+
+async function carregarVsCdi(ticker, container) {
+    try {
+        const res = await fetch(`${API}/cotacoes/${ticker}/vs-cdi`, { headers: getHeaders() });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d.rentabilidade_cdi === null) return;
+
+        const positivo = d.acima_do_cdi;
+        const sinal = d.diferenca_pp >= 0 ? '+' : '';
+        const classe = positivo ? 'positivo' : 'negativo';
+
+        const linha = document.createElement('div');
+        linha.className = 'rent-linha';
+        linha.innerHTML = `
+            <span class="rent-label">Vs. CDI (desde o aporte)</span>
+            <span class="${classe}">${sinal}${d.diferenca_pp?.toFixed(2)}pp ${positivo ? 'acima' : 'abaixo'}</span>
+        `;
+        container.appendChild(linha);
+    } catch {}
+}
+
+// ─── Rebalanceamento (#6) ────────────────────────────────────────────────────
+
+async function carregarRebalanceamento() {
+    const bloco = document.getElementById('bloco-rebalanceamento');
+    if (!bloco) return;
+    try {
+        const res = await fetch(`${API}/alocacoes/rebalanceamento`, { headers: getHeaders() });
+        if (!res.ok) return;
+        const { resultado, total_patrimonio } = await res.json();
+
+        const tbody = document.getElementById('rebalan-tabela-body');
+        const totalEl = document.getElementById('rebalan-patrimonio');
+        if (totalEl) totalEl.textContent = formatarValor(total_patrimonio);
+
+        tbody.innerHTML = '';
+        if (!resultado.length) {
+            bloco.querySelector('.rebalan-vazio').style.display = 'block';
+            return;
+        }
+        bloco.querySelector('.rebalan-vazio').style.display = 'none';
+
+        resultado.forEach(r => {
+            const tr = document.createElement('tr');
+            const classeAcao = r.acao === 'ok' ? 'acao-ok' : r.acao === 'comprar' ? 'acao-comprar' : 'acao-vender';
+            const sinal = r.diferenca_reais >= 0 ? '+' : '';
+            tr.innerHTML = `
+                <td>${r.ativo}</td>
+                <td>${r.percentual_alvo}%</td>
+                <td>${r.percentual_atual}%</td>
+                <td>${formatarValor(r.valor_atual)}</td>
+                <td>${sinal}${formatarValor(r.diferenca_reais)}</td>
+                <td><span class="badge-acao ${classeAcao}">${r.acao}</span></td>
+                <td><button class="btn-del-alvo" data-id="${r.id}">✕</button></td>
+            `;
+            tr.querySelector('.btn-del-alvo').addEventListener('click', async () => {
+                await fetch(`${API}/alocacoes/${r.id}`, { method: 'DELETE', headers: getHeaders() });
+                await carregarRebalanceamento();
+            });
+            tbody.appendChild(tr);
+        });
+    } catch (e) {
+        console.error('Erro ao carregar rebalanceamento:', e);
+    }
+}
+

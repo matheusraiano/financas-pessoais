@@ -80,6 +80,66 @@
         </div>
     </div>
 
+    <!-- Rebalanceamento de alocação (#6) -->
+    <div class="dashboard-box" id="bloco-rebalanceamento">
+        <div class="inv-rebalan-header">
+            <h3>Rebalanceamento de Carteira</h3>
+            <span id="rebalan-patrimonio" class="rebalan-patrimonio"></span>
+        </div>
+        <p class="rebalan-vazio" style="display:none; color:#555; padding: 10px 0;">Nenhuma meta de alocação definida.</p>
+        <div class="rebalan-table-wrap">
+            <table class="rebalan-tabela">
+                <thead>
+                    <tr>
+                        <th>Ativo</th>
+                        <th>Alvo %</th>
+                        <th>Atual %</th>
+                        <th>Valor Atual</th>
+                        <th>Diferença</th>
+                        <th>Ação</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="rebalan-tabela-body"></tbody>
+            </table>
+        </div>
+        <form id="form-alocacao" class="rebalan-form">
+            <input type="text" id="aloc-nome" placeholder="Ativo (ex: MXRF11)" required>
+            <input type="number" id="aloc-percentual" placeholder="% alvo (ex: 40)" min="0" max="100" step="0.1" required>
+            <button type="submit">Definir meta</button>
+        </form>
+    </div>
+
+    <!-- Renda Passiva Estimada (#7) -->
+    <div class="dashboard-box" id="bloco-renda-passiva" style="display:none;">
+        <h3>Renda Passiva Estimada</h3>
+        <div class="rp-resumo">
+            <div class="rp-item">
+                <span>Mensal estimado</span>
+                <strong id="rp-mensal" class="positivo">R$ 0,00</strong>
+            </div>
+            <div class="rp-item">
+                <span>Anual estimado</span>
+                <strong id="rp-anual" class="positivo">R$ 0,00</strong>
+            </div>
+        </div>
+        <div class="rebalan-table-wrap">
+            <table class="rebalan-tabela">
+                <thead>
+                    <tr>
+                        <th>Ativo</th>
+                        <th>Cotas</th>
+                        <th>Último div./cota</th>
+                        <th>Mensal</th>
+                        <th>Anual</th>
+                    </tr>
+                </thead>
+                <tbody id="rp-tabela-body"></tbody>
+            </table>
+        </div>
+        <p class="rebalan-aviso">Baseado no último dividendo pago. Valores estimados.</p>
+    </div>
+
     <div class="inv-grid">
 
         <div class="inv-coluna-principal">

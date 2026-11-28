@@ -475,3 +475,149 @@ form#form-aporte button:hover {
     background: rgba(255, 77, 109, 0.1);
     color: #ff4d6d;
 }
+
+/**/
+/*REBALANCEAMENTO (#6)*/
+/**/
+
+.inv-rebalan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.inv-rebalan-header h3 {
+    margin: 0;
+}
+
+.rebalan-patrimonio {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.rebalan-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+.rebalan-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.rebalan-tabela th {
+    color: #666;
+    font-weight: 500;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    white-space: nowrap;
+}
+
+.rebalan-tabela td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    white-space: nowrap;
+}
+
+.badge-acao {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-acao.acao-ok {
+    background: rgba(0, 255, 136, 0.1);
+    color: #00ff88;
+}
+
+.badge-acao.acao-comprar {
+    background: rgba(130, 80, 255, 0.15);
+    color: #a97fff;
+}
+
+.badge-acao.acao-vender {
+    background: rgba(255, 77, 109, 0.1);
+    color: #ff4d6d;
+}
+
+.btn-del-alvo {
+    background: transparent;
+    border: none;
+    color: #555;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 6px;
+    transition: 0.2s;
+}
+
+.btn-del-alvo:hover { color: #ff4d6d; }
+
+.rebalan-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.rebalan-form input {
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    flex: 1;
+    min-width: 120px;
+}
+
+.rebalan-form button {
+    background: var(--roxo);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.rebalan-form button:hover { background: var(--roxoClaro); }
+
+.rebalan-aviso {
+    color: #555;
+    font-size: 12px;
+    margin: 8px 0 0;
+}
+
+/**/
+/*RENDA PASSIVA (#7)*/
+/**/
+
+.rp-resumo {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 16px;
+}
+
+.rp-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rp-item span {
+    color: #888;
+    font-size: 12px;
+}
+
+.rp-item strong {
+    font-size: 20px;
+}
+

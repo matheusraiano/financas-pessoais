@@ -10,7 +10,9 @@ import investimentosRouter from './routes/investimentos.js';
 import buscaRouter from './routes/busca.js';
 import cotacoesRouter from './routes/cotacoes.js';
 import recorrenciasRouter from './routes/recorrencias.js';
-import { migrar } from './controllers/recorrenciasController.js';
+import alocacoesRouter from './routes/alocacoes.js';
+import { migrar as migrarRecorrencias } from './controllers/recorrenciasController.js';
+import { migrar as migrarAlocacoes } from './controllers/alocacoesController.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -39,9 +41,10 @@ app.use('/api/investimentos', investimentosRouter);
 app.use('/api/busca', buscaRouter);
 app.use('/api/cotacoes', cotacoesRouter);
 app.use('/api/recorrencias', recorrenciasRouter);
+app.use('/api/alocacoes', alocacoesRouter);
 
-// Migration e start
-migrar()
+// Migrations e start
+Promise.all([migrarRecorrencias(), migrarAlocacoes()])
     .then(() => {
         app.listen(PORT, () => {
             console.log(`Servidor rodando em http://localhost:${PORT}`);

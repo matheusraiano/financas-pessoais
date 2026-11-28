@@ -294,9 +294,50 @@ export async function taxaCdi(req, res) {
 }
 
 /**
- * GET /api/cotacoes/resumo-carteira
- * Valor de mercado total (renda variável via Brapi + renda fixa por custo).
+ * GET /api/cotacoes/renda-passiva
+ * Projeção de renda passiva: cotas * último dividendo * 12.
  */
+export async function projecaoRendaPassiva(req, res) {
+    try {
+        const [ativos] = await pool.query(`
+            SELECT
+                nome,
+                SUM(CASE WHEN operacao = 'aporte' THEN cotas ELSE -cotas END) AS total_cotas
+            FROM investimentos
+            WHERE tipo = 'renda_variavel'
+            GROUP BY nome
+            HAVING total_cotas > 0
+        `);
+
+        if (ativos.length === 0) {
+            return res.json({ ativos: [], total_mensal: 0, total_anual: 0 });
+        }
+
+        const resultados = await Promise.all(ativos.map(async ativo => {
+            const cotas = Number(ativo.total_cotas);
+            const div = await buscarUltimoDividendo(ativo.nome);
+            const mensal = div ? parseFloat((cotas * div.valor).toFixed(2)) : 0;
+            return {
+                ticker: ativo.nome,
+                cotas,
+                ultimo_dividendo: div ? div.valor : null,
+                data_ultimo_dividendo: div ? div.data : null,
+                mensal,
+                anual: parseFloat((mensal * 12).toFixed(2))
+            };
+        }));
+
+        const totalMensal = parseFloat(resultados.reduce((s, r) => s + r.mensal, 0).toFixed(2));
+        const totalAnual = parseFloat((totalMensal * 12).toFixed(2));
+
+        res.json({ ativos: resultados, total_mensal: totalMensal, total_anual: totalAnual });
+    } catch (e) {
+        console.error('Erro ao calcular renda passiva:', e);
+        res.status(500).json({ erro: 'Erro interno ao calcular renda passiva' });
+    }
+}
+
+
 export async function resumoCarteira(req, res) {
     try {
         const [ativosVar] = await pool.query(`
@@ -355,5 +396,82 @@ export async function resumoCarteira(req, res) {
     } catch (e) {
         console.error('Erro ao calcular resumo da carteira:', e);
         res.status(500).json({ erro: 'Erro interno ao calcular resumo da carteira' });
+    }
+}
+
+/**
+ * GET /api/cotacoes/:ticker/vs-cdi
+ * Compara rentabilidade real do ativo com CDI acumulado desde o primeiro aporte.
+ */
+export async function vsCdi(req, res) {
+    try {
+        const ticker = req.params.ticker.toUpperCase();
+
+        const [rows] = await pool.query(`
+            SELECT
+                MIN(data) AS primeiro_aporte,
+                SUM(CASE WHEN operacao = 'aporte' THEN valor ELSE -valor END) AS custo_total,
+                SUM(CASE WHEN operacao = 'aporte' THEN cotas ELSE -cotas END) AS total_cotas
+            FROM investimentos
+            WHERE nome = ? AND tipo = 'renda_variavel'
+        `, [ticker]);
+
+        if (!rows[0].primeiro_aporte) {
+            return res.status(404).json({ erro: 'Ativo não encontrado' });
+        }
+
+        const { primeiro_aporte, custo_total, total_cotas } = rows[0];
+        const custoTotal = Number(custo_total);
+        const totalCotas = Number(total_cotas);
+
+        if (totalCotas <= 0) {
+            return res.status(400).json({ erro: 'Sem cotas para calcular rentabilidade' });
+        }
+
+        const precoMedio = custoTotal / totalCotas;
+        const cotacao = await buscarPrecoAtual(ticker);
+        if (!cotacao) {
+            return res.status(404).json({ erro: 'Cotação não encontrada para o ticker' });
+        }
+
+        const rentabilidadeAtivo = ((cotacao.preco - precoMedio) / precoMedio) * 100;
+
+        // CDI acumulado (BCB série diária) desde o primeiro aporte
+        const dataInicial = new Date(primeiro_aporte);
+        const dataFmt = `${dataInicial.getDate().toString().padStart(2,'0')}/${(dataInicial.getMonth()+1).toString().padStart(2,'0')}/${dataInicial.getFullYear()}`;
+        const hoje = new Date();
+        const hojeStr = `${hoje.getDate().toString().padStart(2,'0')}/${(hoje.getMonth()+1).toString().padStart(2,'0')}/${hoje.getFullYear()}`;
+
+        let rentabilidadeCdi = null;
+        try {
+            const bcbRes = await fetch(
+                `https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=${dataFmt}&dataFinal=${hojeStr}`,
+                { signal: AbortSignal.timeout(5000) }
+            );
+            if (bcbRes.ok) {
+                const dados = await bcbRes.json();
+                // Compõe taxa diária acumulada
+                const acumulado = dados.reduce((acc, d) => acc * (1 + parseFloat(d.valor) / 100), 1);
+                rentabilidadeCdi = parseFloat(((acumulado - 1) * 100).toFixed(2));
+            }
+        } catch {}
+
+        const diferenca = rentabilidadeCdi !== null
+            ? parseFloat((rentabilidadeAtivo - rentabilidadeCdi).toFixed(2))
+            : null;
+
+        res.json({
+            ticker,
+            preco_medio: parseFloat(precoMedio.toFixed(2)),
+            preco_atual: cotacao.preco,
+            primeiro_aporte: new Date(primeiro_aporte).toISOString().split('T')[0],
+            rentabilidade_ativo: parseFloat(rentabilidadeAtivo.toFixed(2)),
+            rentabilidade_cdi: rentabilidadeCdi,
+            diferenca_pp: diferenca,
+            acima_do_cdi: diferenca !== null ? diferenca > 0 : null
+        });
+    } catch (e) {
+        console.error('Erro ao calcular vs CDI:', e);
+        res.status(500).json({ erro: 'Erro interno ao calcular vs CDI' });
     }
 }
