@@ -2,6 +2,7 @@ import { inicializarDashboard } from './pages/dashboard.js';
 import { inicializarExtrato } from './pages/extrato.js';
 import { inicializarInvestimentos } from './pages/investimentos.js';
 import { inicializarNotificacoes } from './pages/notificacoes.js';
+import { inicializarConfig } from './pages/config.js';
 import { inicializarBusca } from './services/busca.js';
 import { getSenha, setSenha, estaAutenticado, getHeaders } from './services/auth.js';
 import { API } from './services/config.js';
@@ -24,7 +25,8 @@ const paginas = {
     'dashboard.html': inicializarDashboard,
     'extrato.html': inicializarExtrato,
     'investimentos.html': inicializarInvestimentos,
-    'notificacoes.html': inicializarNotificacoes
+    'notificacoes.html': inicializarNotificacoes,
+    'config.html': inicializarConfig
 };
 
 function limparPaginaAtual() {

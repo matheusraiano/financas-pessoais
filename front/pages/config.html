@@ -1,0 +1,25 @@
+<section class="config-page">
+
+    <div class="dashboard-box config-box">
+        <h3>⚙️ Configurações</h3>
+
+        <div class="config-secao">
+            <h4>Alterar Senha de Acesso</h4>
+            <p class="config-desc">A senha protege o acesso à API. Mínimo de 4 caracteres.</p>
+
+            <form id="form-alterar-senha">
+                <div class="grupo-form">
+                    <input type="password" id="cfg-senha-atual" placeholder="Senha atual" required autocomplete="current-password">
+                </div>
+                <div class="grupo-form">
+                    <input type="password" id="cfg-senha-nova" placeholder="Nova senha" required autocomplete="new-password" minlength="4">
+                    <input type="password" id="cfg-senha-confirmar" placeholder="Confirmar nova senha" required autocomplete="new-password" minlength="4">
+                </div>
+                <p id="cfg-erro" class="cfg-mensagem cfg-erro" style="display:none;"></p>
+                <p id="cfg-ok" class="cfg-mensagem cfg-ok" style="display:none;">✅ Senha alterada com sucesso!</p>
+                <button type="submit" id="cfg-btn-salvar">Salvar nova senha</button>
+            </form>
+        </div>
+    </div>
+
+</section>

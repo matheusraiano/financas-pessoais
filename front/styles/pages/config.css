@@ -1,0 +1,78 @@
+/**/
+/*CONFIGURAÇÕES*/
+/**/
+
+section.config-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 25px;
+}
+
+.config-box {
+    max-width: 480px;
+}
+
+.config-box h3 {
+    margin: 0 0 20px;
+    font-size: 1.1rem;
+}
+
+.config-secao h4 {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    color: var(--texto-principal);
+}
+
+.config-desc {
+    color: var(--texto-secundario);
+    font-size: 0.85rem;
+    margin: 0 0 16px;
+}
+
+#form-alterar-senha {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#form-alterar-senha button[type="submit"] {
+    background: var(--roxo);
+    border: none;
+    color: white;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    width: 100%;
+}
+
+#form-alterar-senha button[type="submit"]:hover {
+    background: var(--roxoClaro);
+}
+
+#form-alterar-senha button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.cfg-mensagem {
+    font-size: 0.88rem;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.cfg-erro {
+    background: rgba(255, 77, 109, 0.1);
+    color: #ff4d6d;
+    border: 1px solid rgba(255, 77, 109, 0.2);
+}
+
+.cfg-ok {
+    background: rgba(0, 255, 136, 0.08);
+    color: #00ff88;
+    border: 1px solid rgba(0, 255, 136, 0.15);
+}
