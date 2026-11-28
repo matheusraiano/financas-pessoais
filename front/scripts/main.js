@@ -11,6 +11,11 @@ import { inicializarTema, toggleTema } from './services/tema.js';
 inicializarTema();
 document.getElementById('btn-tema')?.addEventListener('click', toggleTema);
 
+// PWA — registra service worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
 const navItems = document.querySelectorAll('.nav-item');
 const conteudo = document.getElementById('conteudo-dinamico');
 const cleanupFunctions = [];
