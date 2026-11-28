@@ -7,6 +7,8 @@ import { getHeaders } from '../services/auth.js';
 
 let filtroTipo = 'todos';
 let filtroCategoria = 'todos';
+let paginaAtual = 0;
+const POR_PAGINA = 50;
 
 export async function inicializarExtrato(cleanupFunctions) {
     console.log('Extrato carregado');
@@ -20,7 +22,10 @@ export async function inicializarExtrato(cleanupFunctions) {
     await atualizarExtrato();
     await popularFiltroCategoria();
 
-    onPeriodoMudou(async () => await atualizarExtrato());
+    onPeriodoMudou(async () => {
+        paginaAtual = 0;
+        await atualizarExtrato();
+    });
     cleanupFunctions.push(() => removerListeners());
 
     // filtros de tipo
@@ -29,6 +34,7 @@ export async function inicializarExtrato(cleanupFunctions) {
             document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('ativo'));
             btn.classList.add('ativo');
             filtroTipo = btn.dataset.tipo;
+            paginaAtual = 0;
             atualizarExtrato();
         });
     });
@@ -36,6 +42,7 @@ export async function inicializarExtrato(cleanupFunctions) {
     // filtro de categoria
     document.getElementById('filtro-categoria').addEventListener('change', (e) => {
         filtroCategoria = e.target.value;
+        paginaAtual = 0;
         atualizarExtrato();
     });
 
@@ -120,20 +127,31 @@ function exportar(formato) {
 
 async function carregarTransacoes(ano, mes) {
     try {
-        const params = new URLSearchParams({ ano, mes });
+        const params = new URLSearchParams({ ano, mes, limite: POR_PAGINA, offset: paginaAtual * POR_PAGINA });
         if (filtroTipo !== 'todos') params.append('tipo', filtroTipo);
         if (filtroCategoria !== 'todos') params.append('categoria', filtroCategoria);
 
-        const res = await fetch(`${API}/transacoes?${params}`, { headers: getHeaders() });
-        let transacoes = await res.json();
+        const totalParams = new URLSearchParams({ ano, mes });
+        if (filtroTipo !== 'todos') totalParams.append('tipo', filtroTipo);
+        if (filtroCategoria !== 'todos') totalParams.append('categoria', filtroCategoria);
+
+        const [res, resTotal] = await Promise.all([
+            fetch(`${API}/transacoes?${params}`, { headers: getHeaders() }),
+            fetch(`${API}/transacoes/total?${totalParams}`, { headers: getHeaders() })
+        ]);
+
+        const transacoes = await res.json();
+        const { total } = await resTotal.json();
+        const totalPaginas = Math.ceil(total / POR_PAGINA);
 
         const container = document.getElementById('lista-extrato');
         const contador = document.getElementById('ext-contador');
-        contador.textContent = `${transacoes.length} transaç${transacoes.length === 1 ? 'ão' : 'ões'}`;
+        contador.textContent = `${total} transaç${total === 1 ? 'ão' : 'ões'}`;
         container.innerHTML = '';
 
-        if (transacoes.length === 0) {
+        if (total === 0) {
             container.innerHTML = '<p class="extrato-vazio">Nenhuma transação encontrada.</p>';
+            renderizarPaginacao(0, 0);
             return;
         }
 
@@ -160,9 +178,49 @@ async function carregarTransacoes(ano, mes) {
             }));
             container.appendChild(div);
         });
+
+        renderizarPaginacao(paginaAtual, totalPaginas);
     } catch (e) {
         console.error('Erro ao carregar transações:', e);
     }
+}
+
+function renderizarPaginacao(pagina, totalPaginas) {
+    let wrap = document.getElementById('extrato-paginacao');
+    if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'extrato-paginacao';
+        wrap.className = 'extrato-paginacao';
+        document.getElementById('lista-extrato').insertAdjacentElement('afterend', wrap);
+    }
+    wrap.innerHTML = '';
+
+    if (totalPaginas <= 1) return;
+
+    const btnAnterior = document.createElement('button');
+    btnAnterior.textContent = '← Anterior';
+    btnAnterior.disabled = pagina === 0;
+    btnAnterior.addEventListener('click', () => {
+        paginaAtual--;
+        atualizarExtrato();
+        document.querySelector('.extrato').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    const info = document.createElement('span');
+    info.textContent = `Página ${pagina + 1} de ${totalPaginas}`;
+
+    const btnProxima = document.createElement('button');
+    btnProxima.textContent = 'Próxima →';
+    btnProxima.disabled = pagina >= totalPaginas - 1;
+    btnProxima.addEventListener('click', () => {
+        paginaAtual++;
+        atualizarExtrato();
+        document.querySelector('.extrato').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    wrap.appendChild(btnAnterior);
+    wrap.appendChild(info);
+    wrap.appendChild(btnProxima);
 }
 
 async function popularFiltroCategoria() {

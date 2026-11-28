@@ -140,3 +140,41 @@ section.extrato {
     margin-top: 4px;
     display: block;
 }
+
+/**/
+/*PAGINAÇÃO*/
+/**/
+
+.extrato-paginacao {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0 4px;
+}
+
+.extrato-paginacao button {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #aaa;
+    padding: 7px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.extrato-paginacao button:hover:not(:disabled) {
+    border-color: var(--roxoClaro);
+    color: white;
+}
+
+.extrato-paginacao button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.extrato-paginacao span {
+    color: #666;
+    font-size: 13px;
+}

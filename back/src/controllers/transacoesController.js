@@ -10,11 +10,14 @@ function filtroData(ano, mes) {
 
 export async function listar(req, res) {
     try {
-        const { ano, mes, tipo, categoria } = req.query;
+        const { ano, mes, tipo, categoria, limite, offset } = req.query;
 
         if (!ano || !mes) {
             return res.status(400).json({ erro: 'ano e mes são obrigatórios' });
         }
+
+        const lim = parseInt(limite) || 50;
+        const off = parseInt(offset) || 0;
 
         let sql = 'SELECT * FROM transacoes WHERE YEAR(data) = ? AND MONTH(data) = ?';
         const params = [ano, mes];
@@ -29,13 +32,36 @@ export async function listar(req, res) {
             params.push(categoria);
         }
 
-        sql += ' ORDER BY data DESC';
+        sql += ' ORDER BY data DESC LIMIT ? OFFSET ?';
+        params.push(lim, off);
 
         const [rows] = await pool.query(sql, params);
         res.json(rows);
     } catch (e) {
         console.error('Erro ao listar transações:', e);
         res.status(500).json({ erro: 'Erro interno ao listar transações' });
+    }
+}
+
+export async function totalTransacoes(req, res) {
+    try {
+        const { ano, mes, tipo, categoria } = req.query;
+
+        if (!ano || !mes) {
+            return res.status(400).json({ erro: 'ano e mes são obrigatórios' });
+        }
+
+        let sql = 'SELECT COUNT(*) AS total FROM transacoes WHERE YEAR(data) = ? AND MONTH(data) = ?';
+        const params = [ano, mes];
+
+        if (tipo && tipo !== 'todos') { sql += ' AND tipo = ?'; params.push(tipo); }
+        if (categoria && categoria !== 'todos') { sql += ' AND categoria = ?'; params.push(categoria); }
+
+        const [rows] = await pool.query(sql, params);
+        res.json({ total: rows[0].total });
+    } catch (e) {
+        console.error('Erro ao contar transações:', e);
+        res.status(500).json({ erro: 'Erro interno' });
     }
 }
 
