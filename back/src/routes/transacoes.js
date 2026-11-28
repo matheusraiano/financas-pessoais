@@ -1,10 +1,13 @@
 import { Router } from 'express';
-import { listar, resumo, criar, deletar, atualizar, fluxoPorMes, gastosPorCategoria, receitasPorCategoria } from '../controllers/transacoesController.js';
+import { listar, resumo, resumoComparativo, criar, deletar, atualizar, fluxoPorMes, gastosPorCategoria, receitasPorCategoria, exportarCsv, exportarPdf } from '../controllers/transacoesController.js';
 
 const router = Router();
 
-router.get('/', listar);
+router.get('/resumo-comparativo', resumoComparativo);
 router.get('/resumo', resumo);
+router.get('/exportar-csv', exportarCsv);
+router.get('/exportar-pdf', exportarPdf);
+router.get('/', listar);
 router.post('/', criar);
 router.delete('/:id', deletar);
 router.put('/:id', atualizar);

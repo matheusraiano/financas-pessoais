@@ -24,21 +24,28 @@
         <div class="card-financeiro">
             <span>Receitas do mês</span>
             <h2 id="ext-receitas">R$ 0,00</h2>
+            <span id="ext-receitas-var" class="variacao-mes"></span>
         </div>
         <div class="card-financeiro">
             <span>Despesas do mês</span>
             <h2 id="ext-despesas">R$ 0,00</h2>
+            <span id="ext-despesas-var" class="variacao-mes"></span>
         </div>
         <div class="card-financeiro">
             <span>Saldo do mês</span>
             <h2 id="ext-saldo">R$ 0,00</h2>
+            <span id="ext-saldo-var" class="variacao-mes"></span>
         </div>
     </div>
 
     <div class="dashboard-box">
         <div class="extrato-header-lista">
             <h3>Transações</h3>
-            <span id="ext-contador">0 transações</span>
+            <div class="extrato-acoes">
+                <span id="ext-contador">0 transações</span>
+                <button id="btn-exportar-csv" class="btn-exportar">⬇ CSV</button>
+                <button id="btn-exportar-pdf" class="btn-exportar">⬇ PDF</button>
+            </div>
         </div>
         <div id="lista-extrato"></div>
     </div>

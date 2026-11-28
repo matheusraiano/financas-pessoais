@@ -94,9 +94,31 @@ section.extrato {
     margin: 0;
 }
 
-.extrato-header-lista span {
+.extrato-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.extrato-acoes span {
     color: #666;
     font-size: 13px;
+}
+
+.btn-exportar {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #aaa;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.btn-exportar:hover {
+    border-color: var(--roxoClaro);
+    color: white;
 }
 
 /**/
@@ -107,4 +129,14 @@ section.extrato {
     color: #555;
     text-align: center;
     padding: 30px 0;
+}
+
+/**/
+/*VARIAÇÃO MÊS*/
+/**/
+
+.variacao-mes {
+    font-size: 12px;
+    margin-top: 4px;
+    display: block;
 }

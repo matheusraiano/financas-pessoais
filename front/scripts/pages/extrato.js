@@ -38,26 +38,84 @@ export async function inicializarExtrato(cleanupFunctions) {
         filtroCategoria = e.target.value;
         atualizarExtrato();
     });
+
+    // exportação
+    document.getElementById('btn-exportar-csv').addEventListener('click', () => exportar('csv'));
+    document.getElementById('btn-exportar-pdf').addEventListener('click', () => exportar('pdf'));
 }
 
 async function atualizarExtrato() {
     const { ano, mes } = getPeriodo();
-    await carregarResumo(ano, mes);
+    await carregarResumoComparativo(ano, mes);
     await carregarTransacoes(ano, mes);
     await verificarBadgeNotificacoes();
 }
 
-async function carregarResumo(ano, mes) {
+async function carregarResumoComparativo(ano, mes) {
     try {
-        const res = await fetch(`${API}/transacoes/resumo?ano=${ano}&mes=${mes}`, { headers: getHeaders() });
-        const { saldo, receitas, despesas } = await res.json();
-        document.getElementById('ext-receitas').textContent = formatarValor(receitas);
-        document.getElementById('ext-despesas').textContent = formatarValor(despesas);
-        document.getElementById('ext-saldo').textContent = formatarValor(saldo);
-        document.getElementById('ext-saldo').style.color = saldo >= 0 ? '#00ff88' : '#ff4d6d';
+        const res = await fetch(`${API}/transacoes/resumo-comparativo?ano=${ano}&mes=${mes}`, { headers: getHeaders() });
+        const data = await res.json();
+
+        const { atual, variacao } = data;
+
+        document.getElementById('ext-receitas').textContent = formatarValor(atual.receitas);
+        document.getElementById('ext-despesas').textContent = formatarValor(atual.despesas);
+        document.getElementById('ext-saldo').textContent = formatarValor(atual.saldo);
+        document.getElementById('ext-saldo').style.color = atual.saldo >= 0 ? '#00ff88' : '#ff4d6d';
+
+        renderizarVariacao('ext-receitas-var', variacao.receitas, 'receita');
+        renderizarVariacao('ext-despesas-var', variacao.despesas, 'despesa');
+        renderizarVariacao('ext-saldo-var', variacao.saldo, 'saldo');
     } catch (e) {
-        console.error('Erro ao carregar resumo:', e);
+        console.error('Erro ao carregar resumo comparativo:', e);
     }
+}
+
+function renderizarVariacao(elementId, percentual, tipo) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+
+    if (percentual === null || percentual === undefined) {
+        el.textContent = '';
+        return;
+    }
+
+    const abs = Math.abs(percentual).toFixed(1);
+    const subiu = percentual > 0;
+    const seta = subiu ? '↑' : '↓';
+
+    // receita subindo = verde, despesa subindo = vermelho, saldo subindo = verde
+    let cor;
+    if (tipo === 'despesa') {
+        cor = subiu ? '#ff4d6d' : '#00ff88';
+    } else {
+        cor = subiu ? '#00ff88' : '#ff4d6d';
+    }
+
+    el.textContent = `${seta} ${abs}% vs mês anterior`;
+    el.style.color = cor;
+}
+
+function exportar(formato) {
+    const { ano, mes } = getPeriodo();
+    const params = new URLSearchParams({ ano, mes, formato });
+    if (filtroTipo !== 'todos') params.append('tipo', filtroTipo);
+    if (filtroCategoria !== 'todos') params.append('categoria', filtroCategoria);
+
+    const endpoint = formato === 'csv' ? 'exportar-csv' : 'exportar-pdf';
+    const senha = sessionStorage.getItem('app_password') || '';
+    // Para download, usa um link com o header x-app-password via fetch+blob
+    fetch(`${API}/transacoes/${endpoint}?${params}`, { headers: getHeaders() })
+        .then(res => res.blob())
+        .then(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `extrato-${mes.toString().padStart(2,'0')}-${ano}.${formato}`;
+            a.click();
+            URL.revokeObjectURL(url);
+        })
+        .catch(e => console.error('Erro ao exportar:', e));
 }
 
 async function carregarTransacoes(ano, mes) {
