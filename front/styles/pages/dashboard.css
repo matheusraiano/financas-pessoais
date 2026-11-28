@@ -81,6 +81,12 @@ form#form-categoria {
     gap: 15px;
 }
 
+form#form-recorrencia {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
 div.grupo-form {
     display: flex;
     gap: 15px;
@@ -102,7 +108,8 @@ div.grupo-form select {
 /**/
 
 form#form-transacao button,
-form#form-categoria button {
+form#form-categoria button,
+form#form-recorrencia button {
     background: var(--roxo);
     border: none;
     padding: 14px;
@@ -114,7 +121,8 @@ form#form-categoria button {
 }
 
 form#form-transacao button:hover,
-form#form-categoria button:hover {
+form#form-categoria button:hover,
+form#form-recorrencia button:hover {
     background: var(--roxoClaro);
 }
 
