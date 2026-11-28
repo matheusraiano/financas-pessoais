@@ -22,8 +22,8 @@ div.cards-financeiros {
 }
 
 div.card-financeiro {
-    background: #111;
-    border: 1px solid rgba(255,255,255,0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--borda);
     border-radius: 14px;
     padding: 20px;
     transition: 0.3s;
@@ -59,10 +59,10 @@ div.dashboard-grid {
 /**/
 
 div.dashboard-box {
-    background: #111;
+    background: var(--bg-card);
     border-radius: 14px;
     padding: 20px;
-    border: 1px solid rgba(255,255,255,0.05);
+    border: 1px solid var(--borda);
 }
 
 /**/
@@ -600,4 +600,29 @@ span.data-edicao {
     font-size: 0.8rem;
     color: #ff4d6d;
     margin: 4px 0 0;
+}
+
+/* ─── Responsivo #11 ─── */
+
+@media (max-width: 900px) {
+    .dashboard-grid {
+        display: flex !important;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+    .cards-financeiros {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .rent-carteira-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cards-financeiros {
+        grid-template-columns: 1fr !important;
+    }
 }

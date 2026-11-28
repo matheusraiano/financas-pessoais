@@ -243,3 +243,12 @@ form#form-meta button:hover {
     border-color: var(--roxoClaro);
     color: white;
 }
+
+/* ─── Responsivo #11 ─── */
+
+@media (max-width: 900px) {
+    .notif-grid {
+        display: flex !important;
+        flex-direction: column;
+    }
+}

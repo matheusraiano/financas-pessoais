@@ -22,6 +22,35 @@
     --fundoPreto: rgb(27, 27, 27);
     --roxoTransparente: rgba(102, 0, 128, 0.158);
     --transparente: rgba(255, 255, 255, 0);
+
+    /* Tema escuro (padrão) */
+    --bg-principal: #000000;
+    --bg-card: #111111;
+    --bg-aside: #0f0f0f;
+    --bg-header: #0f0f0f;
+    --bg-input: #070707;
+    --texto-principal: #ffffff;
+    --texto-secundario: #888888;
+    --texto-muted: #555555;
+    --borda: rgba(255, 255, 255, 0.07);
+    --borda-forte: rgba(255, 255, 255, 0.12);
+}
+
+/* Tema claro */
+[data-tema="claro"] {
+    --bg-principal: #f0f0f0;
+    --bg-card: #ffffff;
+    --bg-aside: #fafafa;
+    --bg-header: #ffffff;
+    --bg-input: #f5f5f5;
+    --texto-principal: #111111;
+    --texto-secundario: #555555;
+    --texto-muted: #999999;
+    --borda: rgba(0, 0, 0, 0.08);
+    --borda-forte: rgba(0, 0, 0, 0.15);
+    --fundoPreto: #ffffff;
+    --linhaHr: #dddddd;
+    --bordaCinza: #cccccc;
 }
 
 html {
@@ -36,8 +65,9 @@ body {
     line-height: 1.5;
     margin: 0;
     padding: 0;
-    background-color: black;
-    color: white;
+    background-color: var(--bg-principal);
+    color: var(--texto-principal);
+    transition: background-color 0.3s, color 0.3s;
 }
 
 /* ─── Login ─────────────────────────────────────────────────────────────────── */

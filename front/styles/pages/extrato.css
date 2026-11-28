@@ -178,3 +178,27 @@ section.extrato {
     color: #666;
     font-size: 13px;
 }
+
+/* ─── Responsivo #11 ─── */
+
+@media (max-width: 600px) {
+    .extrato-resumo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .extrato-filtros {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .extrato-acoes {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 400px) {
+    .extrato-resumo {
+        grid-template-columns: 1fr;
+    }
+}

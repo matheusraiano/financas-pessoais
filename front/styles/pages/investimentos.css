@@ -621,3 +621,35 @@ form#form-aporte button:hover {
     font-size: 20px;
 }
 
+/* ─── Responsivo #11 ─── */
+
+@media (max-width: 900px) {
+    .inv-grid {
+        display: flex !important;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+    .inv-cdi-bloco {
+        display: flex !important;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 600px) {
+    .inv-resumo-geral {
+        grid-template-columns: 1fr !important;
+    }
+
+    .simulador-resultado {
+        grid-template-columns: 1fr !important;
+    }
+
+    .rebalan-tabela th,
+    .rebalan-tabela td {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}
+

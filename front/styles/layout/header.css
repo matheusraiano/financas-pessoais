@@ -3,10 +3,10 @@
 /*HEADER*/
 /**/
 header.perfil-header {
-    background-color: #0f0f0f;
+    background-color: var(--bg-header);
     display: grid;
     grid-template-columns: 1fr 7fr 1fr;
-    color: #575656;
+    color: var(--texto-secundario);
     backdrop-filter: blur(8px);
     position: sticky;
     top: 0;
@@ -20,32 +20,84 @@ div.header-center {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #070707;
-    border: 1px solid rgba(255,255,255,0.07);
+    background: var(--bg-input);
+    border: 1px solid var(--borda);
     border-radius: 8px;
     padding: 7px 14px;
     font-size: 13px;
-    color: #888;
+    color: var(--texto-secundario);
     margin: auto;
 }
 div.header-center input {
     background: transparent;
     border: none;
     outline: none;
-    color: #e8e8e8;
+    color: var(--texto-principal);
     font-family: inherit;
     font-size: 13px;
     width: 500px;
 }
 div.perfil-perfil {
-    width: 50%;
-    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-right: 16px;
 }
 div.perfil-perfil img {
     border-radius: 50%;
     transition: all 0.3s ease;
+    width: 50%;
 }
 div.perfil-perfil img:hover {
     cursor: pointer;
     box-shadow: 0px 0px 40px 4px var(--boxShadowRoxoClaro);
+}
+
+/* Botão tema */
+#btn-tema {
+    background: transparent;
+    border: 1px solid var(--borda-forte);
+    color: var(--texto-secundario);
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s;
+}
+#btn-tema:hover {
+    border-color: var(--roxoClaro);
+    color: var(--texto-principal);
+}
+
+/* ─── Responsivo #11 ─── */
+@media (max-width: 768px) {
+    header.perfil-header {
+        grid-template-columns: auto 1fr auto;
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    header.perfil-header img {
+        width: 40px;
+    }
+
+    div.header-center input {
+        width: 100%;
+        min-width: 100px;
+    }
+
+    div.header-center {
+        margin: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    div.header-center {
+        display: none;
+    }
+
+    header.perfil-header {
+        grid-template-columns: auto 1fr;
+    }
 }

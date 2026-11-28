@@ -5,6 +5,11 @@ import { inicializarNotificacoes } from './pages/notificacoes.js';
 import { inicializarBusca } from './services/busca.js';
 import { getSenha, setSenha, estaAutenticado, getHeaders } from './services/auth.js';
 import { API } from './services/config.js';
+import { inicializarTema, toggleTema } from './services/tema.js';
+
+// Aplica tema salvo imediatamente
+inicializarTema();
+document.getElementById('btn-tema')?.addEventListener('click', toggleTema);
 
 const navItems = document.querySelectorAll('.nav-item');
 const conteudo = document.getElementById('conteudo-dinamico');

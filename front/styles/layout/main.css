@@ -9,7 +9,7 @@ main.perfil-main {
 }
 /*Barra Lateral*/
 aside.perfil-aside {
-    background-color: #0f0f0f;
+    background-color: var(--bg-aside);
 }
 aside.perfil-aside h3 {
     text-align: center;
@@ -20,7 +20,7 @@ aside.perfil-aside hr {
     width: 70%;
     border: 0; 
     height: 1px; 
-    background-color: #777474;
+    background-color: var(--bordaCinza);
 }
 nav.perfil-navegacao {
     display: flex;
@@ -30,15 +30,47 @@ nav.perfil-navegacao {
 div.nav-item {
     padding: 15px;
     transition: all 0.3s ease;
-    color: #575656;
+    color: var(--texto-muted);
 }
 div.nav-item.ativo {
     background-color: var(--roxoTransparente);
-    color: white;
+    color: var(--texto-principal);
     border-left: 3px solid var(--roxoClaro);
 }
 div.nav-item:hover {
     background-color: var(--roxoTransparente);
-    color: white;
+    color: var(--texto-principal);
     cursor: pointer;
+}
+
+/* ─── Responsivo #11 ─── */
+@media (max-width: 768px) {
+    main.perfil-main {
+        display: flex;
+        flex-direction: column;
+    }
+
+    aside.perfil-aside {
+        width: 100%;
+    }
+
+    nav.perfil-navegacao {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 8px;
+    }
+
+    div.nav-item {
+        padding: 10px 14px;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        font-size: 13px;
+    }
+
+    div.nav-item.ativo {
+        border-left: none;
+        border-bottom: 2px solid var(--roxoClaro);
+    }
 }
